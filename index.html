@@ -43,7 +43,8 @@ footer{padding:26px 16px 10px;text-align:center;color:#6d6058;font-size:12px;lin
 .modal.on{display:flex}
 .modal video{max-width:100%;max-height:82vh;border-radius:12px;background:#000}
 .modal .mt{color:#ddd;font-size:14px;margin:12px 8px 6px;text-align:center}
-.modal .ma{display:flex;gap:10px}
+.modal .ma{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.modal .hint{color:#8a7d74;font-size:11.5px;margin:10px 16px 0;text-align:center;line-height:1.6;max-width:340px}
 .modal a,.modal button{font-size:14px;padding:10px 18px;border-radius:10px;border:1px solid #3a2d26;background:#221a16;color:#eee;text-decoration:none}
 .modal a{background:#e8384f;border-color:#e8384f;font-weight:700}
 .close{position:absolute;top:14px;right:14px;width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.14);border:0;color:#fff;font-size:20px}
@@ -69,7 +70,8 @@ footer{padding:26px 16px 10px;text-align:center;color:#6d6058;font-size:12px;lin
   <button class="close" id="close">×</button>
   <video id="player" controls playsinline preload="none"></video>
   <div class="mt" id="mtitle"></div>
-  <div class="ma"><a id="mdl" href="#" download>下载到手机</a></div>
+  <div class="ma"><a id="mdl" href="#" download>下载到手机</a><button id="mcopy" type="button">复制直链</button></div>
+  <div class="hint">苹果手机若点「下载」只播放不保存：点「复制直链」，粘贴到 Safari 打开，或点视频右下角分享 → 存储到「文件」。</div>
 </div>
 <script>
 var DATA = [{"slug": "zhujiao-quan", "title": "猪脚圈：切开没有猪脚，那它是什么", "date": "2026-11-19", "dur": 38, "mmss": "0:38", "mb": 6.4}, {"slug": "yufan", "title": "鱼饭不是饭，端上来是一条整鱼", "date": "2026-11-14", "dur": 49, "mmss": "0:49", "mb": 10.4}, {"slug": "xiancai", "title": "咸菜：明明叫咸菜，为什么是酸的", "date": "2026-11-14", "dur": 37, "mmss": "0:37", "mb": 3.1}, {"slug": "zhuchang-nuomi", "title": "猪肠胀糯米：名字没骗人", "date": "2026-11-12", "dur": 105, "mmss": "1:45", "mb": 13.1}, {"slug": "zaxian", "title": "杂咸：白粥的一桌配角", "date": "2026-11-12", "dur": 75, "mmss": "1:14", "mb": 5.7}, {"slug": "yulu", "title": "鱼露：闻着臭，吃着香", "date": "2026-11-12", "dur": 96, "mmss": "1:35", "mb": 6.7}, {"slug": "xianshuigui-2", "title": "咸水粿下集：名字骗人", "date": "2026-11-12", "dur": 96, "mmss": "1:36", "mb": 11.0}, {"slug": "xianshuigui", "title": "咸水粿：名字骗人", "date": "2026-11-12", "dur": 71, "mmss": "1:10", "mb": 8.4}, {"slug": "taoguo", "title": "桃粿：名字骗人", "date": "2026-11-12", "dur": 70, "mmss": "1:09", "mb": 8.9}, {"slug": "shusha", "title": "束砂：名字骗人", "date": "2026-11-12", "dur": 83, "mmss": "1:23", "mb": 10.3}, {"slug": "puzhiguo", "title": "朴枳粿：名字骗人", "date": "2026-11-12", "dur": 65, "mmss": "1:05", "mb": 7.8}, {"slug": "niurou", "title": "潮汕牛肉火锅：部位决定秒数", "date": "2026-11-12", "dur": 22, "mmss": "0:22", "mb": 18.6}, {"slug": "mi", "title": "糜：白粥为什么叫糜", "date": "2026-11-12", "dur": 89, "mmss": "1:29", "mb": 7.0}, {"slug": "huguocai", "title": "护国菜：名字骗人", "date": "2026-11-12", "dur": 84, "mmss": "1:23", "mb": 10.1}, {"slug": "haolao", "title": "蚝烙：名字骗人", "date": "2026-11-12", "dur": 48, "mmss": "0:48", "mb": 5.9}, {"slug": "daleng", "title": "潮州打冷：名字骗人", "date": "2026-11-12", "dur": 100, "mmss": "1:40", "mb": 12.5}, {"slug": "caipu", "title": "菜脯：一百斤萝卜只剩十五斤", "date": "2026-11-12", "dur": 86, "mmss": "1:26", "mb": 6.2}, {"slug": "beefball-starch", "title": "淀粉到底加不加", "date": "2026-11-12", "dur": 92, "mmss": "1:31", "mb": 10.8}, {"slug": "beefball-cut", "title": "哪个部位做丸子最好", "date": "2026-11-12", "dur": 71, "mmss": "1:11", "mb": 9.1}, {"slug": "beefball", "title": "弹的是网，不是肉", "date": "2026-11-11", "dur": 70, "mmss": "1:09", "mb": 9.5}];
@@ -77,6 +79,7 @@ var grid = document.getElementById('grid');
 var q = document.getElementById('q');
 var modal = document.getElementById('modal');
 var player = document.getElementById('player');
+var current = null;
 
 function render(list){
   grid.innerHTML = '';
@@ -97,12 +100,20 @@ grid.addEventListener('click', function(e){
 });
 function open(slug){
   var v = DATA.filter(function(x){return x.slug===slug})[0]; if(!v) return;
+  current = slug;
   document.getElementById('mtitle').textContent = v.title + ' · ' + v.mb + ' MB';
   var dl = document.getElementById('mdl'); dl.href = 'videos/'+slug+'.mp4'; dl.setAttribute('download', slug+'.mp4');
   player.src = 'videos/'+slug+'.mp4';
   modal.classList.add('on'); player.play().catch(function(){});
 }
 document.getElementById('close').onclick = function(){ modal.classList.remove('on'); player.pause(); player.removeAttribute('src'); player.load(); };
+document.getElementById('mcopy').onclick = function(){
+  if(!current) return;
+  var link = location.origin + '/videos/' + current + '.mp4';
+  var done = function(){ this.textContent = '已复制'; var b=this; setTimeout(function(){ b.textContent='复制直链'; }, 1600); };
+  if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(link).then(done.bind(this)).catch(function(){ prompt('复制这个链接', link); }); }
+  else { prompt('复制这个链接', link); }
+};
 modal.addEventListener('click', function(e){ if(e.target===modal){ document.getElementById('close').onclick(); } });
 q.addEventListener('input', function(){
   var k = q.value.trim().toLowerCase();
