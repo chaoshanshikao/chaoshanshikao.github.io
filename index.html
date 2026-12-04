@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f0d0c">
+<title>潮汕食考 · 视频库</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:#0f0d0c;color:#f2ece4;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+body{padding-bottom:40px}
+header{padding:22px 16px 12px;background:linear-gradient(180deg,#221511 0%,#0f0d0c 100%);border-bottom:1px solid #2a211d}
+.brand{display:flex;align-items:center;gap:10px}
+.seal{width:36px;height:36px;border-radius:9px;background:#e8384f;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:19px;box-shadow:0 2px 10px rgba(232,56,79,.35)}
+h1{font-size:20px;margin:0;letter-spacing:.5px}
+h1 span{color:#d9a441}
+.sub{font-size:12.5px;color:#9c8f86;margin:8px 0 0;line-height:1.5}
+.tools{position:sticky;top:0;z-index:20;background:rgba(15,13,12,.94);backdrop-filter:blur(10px);padding:10px 16px;border-bottom:1px solid #221b18}
+.search{width:100%;padding:11px 14px;border-radius:11px;border:1px solid #332822;background:#181310;color:#f2ece4;font-size:15px;outline:none}
+.search::placeholder{color:#6d6058}
+.count{font-size:12px;color:#8a7d74;margin-top:8px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;padding:14px 12px}
+@media(min-width:560px){.grid{grid-template-columns:repeat(3,1fr);gap:14px;padding:16px}}
+@media(min-width:900px){.grid{grid-template-columns:repeat(4,1fr)}}
+@media(min-width:1200px){.grid{grid-template-columns:repeat(5,1fr)}}
+.card{background:#1a1512;border:1px solid #2a211c;border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.poster{position:relative;aspect-ratio:9/16;background:#000;cursor:pointer}
+.poster img{width:100%;height:100%;object-fit:cover;display:block}
+.play{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,rgba(0,0,0,.05),rgba(0,0,0,.35))}
+.play i{width:44px;height:44px;border-radius:50%;background:rgba(232,56,79,.92);display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(0,0,0,.45)}
+.play i:after{content:"";margin-left:3px;border-left:14px solid #fff;border-top:9px solid transparent;border-bottom:9px solid transparent}
+.dur{position:absolute;right:6px;bottom:6px;background:rgba(0,0,0,.72);color:#fff;font-size:11px;padding:2px 6px;border-radius:6px}
+.body{padding:9px 10px 10px;display:flex;flex-direction:column;gap:6px;flex:1}
+.title{font-size:13px;line-height:1.35;font-weight:600;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.7em}
+.meta{font-size:11px;color:#8a7d74}
+.btns{display:flex;gap:6px;margin-top:auto}
+.btn{flex:1;text-align:center;padding:8px 4px;border-radius:9px;font-size:12.5px;text-decoration:none;border:1px solid #3a2d26;color:#e9ded3;background:#221a16}
+.btn.dl{background:#e8384f;border-color:#e8384f;color:#fff;font-weight:700}
+.btn:active{transform:scale(.97)}
+footer{padding:26px 16px 10px;text-align:center;color:#6d6058;font-size:12px;line-height:1.8}
+.qr{width:132px;height:132px;border-radius:12px;background:#fff;padding:7px;margin:10px auto 6px;display:block}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.94);z-index:99;display:none;flex-direction:column;align-items:center;justify-content:center;padding:12px}
+.modal.on{display:flex}
+.modal video{max-width:100%;max-height:82vh;border-radius:12px;background:#000}
+.modal .mt{color:#ddd;font-size:14px;margin:12px 8px 6px;text-align:center}
+.modal .ma{display:flex;gap:10px}
+.modal a,.modal button{font-size:14px;padding:10px 18px;border-radius:10px;border:1px solid #3a2d26;background:#221a16;color:#eee;text-decoration:none}
+.modal a{background:#e8384f;border-color:#e8384f;font-weight:700}
+.close{position:absolute;top:14px;right:14px;width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.14);border:0;color:#fff;font-size:20px}
+.empty{text-align:center;color:#7c6f66;padding:50px 20px;grid-column:1/-1}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><div class="seal">考</div><h1>潮汕食考 <span>· 视频库</span></h1></div>
+  <p class="sub">点封面在线看，点「下载」存到手机。都是竖版手机版，流量不大。</p>
+</header>
+<div class="tools">
+  <input id="q" class="search" type="search" placeholder="搜菜名，比如：鱼饭、猪脚圈">
+  <div class="count" id="count"></div>
+</div>
+<div class="grid" id="grid"></div>
+<footer>
+  <div>手机扫码打开这个视频库</div>
+  <img class="qr" src="qr.png" alt="扫码打开视频库">
+  <div>潮汕食考 · 一共 <b id="total"></b> 条 · 持续更新</div>
+</footer>
+<div class="modal" id="modal">
+  <button class="close" id="close">×</button>
+  <video id="player" controls playsinline preload="none"></video>
+  <div class="mt" id="mtitle"></div>
+  <div class="ma"><a id="mdl" href="#" download>下载到手机</a></div>
+</div>
+<script>
+var DATA = [{"slug": "zhujiao-quan", "title": "猪脚圈：切开没有猪脚，那它是什么", "date": "2026-11-19", "dur": 38, "mmss": "0:38", "mb": 6.4}, {"slug": "yufan", "title": "鱼饭不是饭，端上来是一条整鱼", "date": "2026-11-14", "dur": 49, "mmss": "0:49", "mb": 10.4}, {"slug": "xiancai", "title": "咸菜：明明叫咸菜，为什么是酸的", "date": "2026-11-14", "dur": 37, "mmss": "0:37", "mb": 3.1}, {"slug": "zhuchang-nuomi", "title": "猪肠胀糯米：名字没骗人", "date": "2026-11-12", "dur": 105, "mmss": "1:45", "mb": 13.1}, {"slug": "zaxian", "title": "杂咸：白粥的一桌配角", "date": "2026-11-12", "dur": 75, "mmss": "1:14", "mb": 5.7}, {"slug": "yulu", "title": "鱼露：闻着臭，吃着香", "date": "2026-11-12", "dur": 96, "mmss": "1:35", "mb": 6.7}, {"slug": "xianshuigui-2", "title": "咸水粿下集：名字骗人", "date": "2026-11-12", "dur": 96, "mmss": "1:36", "mb": 11.0}, {"slug": "xianshuigui", "title": "咸水粿：名字骗人", "date": "2026-11-12", "dur": 71, "mmss": "1:10", "mb": 8.4}, {"slug": "taoguo", "title": "桃粿：名字骗人", "date": "2026-11-12", "dur": 70, "mmss": "1:09", "mb": 8.9}, {"slug": "shusha", "title": "束砂：名字骗人", "date": "2026-11-12", "dur": 83, "mmss": "1:23", "mb": 10.3}, {"slug": "puzhiguo", "title": "朴枳粿：名字骗人", "date": "2026-11-12", "dur": 65, "mmss": "1:05", "mb": 7.8}, {"slug": "niurou", "title": "潮汕牛肉火锅：部位决定秒数", "date": "2026-11-12", "dur": 22, "mmss": "0:22", "mb": 18.6}, {"slug": "mi", "title": "糜：白粥为什么叫糜", "date": "2026-11-12", "dur": 89, "mmss": "1:29", "mb": 7.0}, {"slug": "huguocai", "title": "护国菜：名字骗人", "date": "2026-11-12", "dur": 84, "mmss": "1:23", "mb": 10.1}, {"slug": "haolao", "title": "蚝烙：名字骗人", "date": "2026-11-12", "dur": 48, "mmss": "0:48", "mb": 5.9}, {"slug": "daleng", "title": "潮州打冷：名字骗人", "date": "2026-11-12", "dur": 100, "mmss": "1:40", "mb": 12.5}, {"slug": "caipu", "title": "菜脯：一百斤萝卜只剩十五斤", "date": "2026-11-12", "dur": 86, "mmss": "1:26", "mb": 6.2}, {"slug": "beefball-starch", "title": "淀粉到底加不加", "date": "2026-11-12", "dur": 92, "mmss": "1:31", "mb": 10.8}, {"slug": "beefball-cut", "title": "哪个部位做丸子最好", "date": "2026-11-12", "dur": 71, "mmss": "1:11", "mb": 9.1}, {"slug": "beefball", "title": "弹的是网，不是肉", "date": "2026-11-11", "dur": 70, "mmss": "1:09", "mb": 9.5}];
+var grid = document.getElementById('grid');
+var q = document.getElementById('q');
+var modal = document.getElementById('modal');
+var player = document.getElementById('player');
+
+function render(list){
+  grid.innerHTML = '';
+  if(!list.length){ grid.innerHTML = '<div class="empty">没找到，换个菜名试试</div>'; }
+  list.forEach(function(v){
+    var c = document.createElement('div');
+    c.className = 'card';
+    c.innerHTML = '<div class="poster" data-s="'+v.slug+'"><img loading="lazy" src="posters/'+v.slug+'.jpg" alt=""><div class="play"><i></i></div><div class="dur">'+v.mmss+'</div></div>'+
+      '<div class="body"><div class="title">'+v.title+'</div><div class="meta">'+v.mb+' MB · '+v.date+'</div>'+
+      '<div class="btns"><a class="btn" href="#" data-p="'+v.slug+'">播放</a><a class="btn dl" href="videos/'+v.slug+'.mp4" download>下载</a></div></div>';
+    grid.appendChild(c);
+  });
+  document.getElementById('count').textContent = '共 ' + list.length + ' 条';
+}
+grid.addEventListener('click', function(e){
+  var p = e.target.closest('[data-p]'); if(p){ e.preventDefault(); open(p.getAttribute('data-p')); return; }
+  var po = e.target.closest('.poster'); if(po){ open(po.getAttribute('data-s')); }
+});
+function open(slug){
+  var v = DATA.filter(function(x){return x.slug===slug})[0]; if(!v) return;
+  document.getElementById('mtitle').textContent = v.title + ' · ' + v.mb + ' MB';
+  var dl = document.getElementById('mdl'); dl.href = 'videos/'+slug+'.mp4'; dl.setAttribute('download', slug+'.mp4');
+  player.src = 'videos/'+slug+'.mp4';
+  modal.classList.add('on'); player.play().catch(function(){});
+}
+document.getElementById('close').onclick = function(){ modal.classList.remove('on'); player.pause(); player.removeAttribute('src'); player.load(); };
+modal.addEventListener('click', function(e){ if(e.target===modal){ document.getElementById('close').onclick(); } });
+q.addEventListener('input', function(){
+  var k = q.value.trim().toLowerCase();
+  render(DATA.filter(function(v){ return !k || v.title.toLowerCase().indexOf(k)>=0 || v.slug.indexOf(k)>=0; }));
+});
+render(DATA);
+document.getElementById('total').textContent = DATA.length;
+</script>
+</body>
+</html>
